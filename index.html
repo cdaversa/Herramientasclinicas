@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scores y fórmulas de clínica médica</title>
+<meta name="claude:search" content="Calculadora de scores y fórmulas de medicina interna en español, organizada por patología. Se completan datos o criterios y el resultado se calcula solo, con su interpretación y referencia bibliográfica.">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f7f7;--card:#fff;--ink:#12292e;--mute:#51696e;--line:#c9d9db;--ac:#08706e;--res:#def0ee}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1d21;--card:#152a2f;--ink:#e6f1f1;--mute:#9db6ba;--line:#2d474d;--ac:#5cc9c3;--res:#1b3d40}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1d21;--card:#152a2f;--ink:#e6f1f1;--mute:#9db6ba;--line:#2d474d;--ac:#5cc9c3;--res:#1b3d40}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+main{max-width:46rem;margin:auto;padding:1.2rem}
+h1{font-size:1.7rem;line-height:1.2;margin:0 0 .4rem}h2{font-size:1.15rem;color:var(--ac);border-bottom:2px solid var(--ac);margin:2rem 0 .3rem}
+p,small{color:var(--mute)}small{display:block;margin-top:.5rem}a{color:var(--ac)}
+#q{width:100%;padding:.7rem;font:inherit}
+input,select{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:4px}
+details{background:var(--card);border-bottom:1px solid var(--line);padding:0 .8rem}
+summary{padding:.7rem 0;font-weight:600;cursor:pointer}
+label{display:flex;gap:.6rem;align-items:center;justify-content:space-between;margin:.4rem 0}
+label.c{justify-content:flex-start}
+input[type=number]{width:7rem;padding:.35rem;font:inherit}select{max-width:60%;padding:.35rem;font:inherit}
+input[type=checkbox]{width:1.2rem;height:1.2rem;flex:none}
+output{display:block;background:var(--res);padding:.6rem .8rem;margin:.6rem 0;font-weight:600}
+details>small{padding-bottom:.8rem;margin:0}
+</style></head><body><main>
+<h1>Scores y fórmulas de clínica médica</h1>
+<p>Herramienta de apoyo para profesionales de la salud. No reemplaza el juicio clínico ni las guías vigentes. Los datos no se guardan.</p>
+<input id="q" type="search" placeholder="Buscar score, fórmula o patología" aria-label="Buscar">
+<div id="app"></div>
+<footer style="margin-top:2.5rem;border-top:1px solid var(--line);padding-top:1rem">
+<p><strong>Creado por:</strong></p>
+<p>Residente de Medicina Interna<br>Dra. Basso Méllany</p>
+<p>Rotante de Medicina Interna<br>Bat. D'Aversa Christopher</p>
+<p>Supervisados por la especialista en Medicina Interna<br>Dra. Doldan Anabela</p>
+</footer>
+</main><script>
+const S=[],sec=(t,note)=>S.push({t,note,c:[]}),add=(n,f,fn,ref)=>S.at(-1).c.push({n,f,fn,ref});
+// campos: ['n',etiqueta] número · ['c',etiqueta,puntos] casilla · ['s',etiqueta,[[texto,valor]]]
+const n=l=>['n',l],c=(l,p=1)=>['c',l,p],s=(l,o)=>['s',l,o];
+const sum=v=>v.reduce((a,b)=>a+b,0),r=(x,d=1)=>x.toFixed(d).replace('.',',');
+const pts=(x,t)=>`${String(x).replace('.',',')} puntos · ${t}`;
+const sexo=s('Sexo',[['Varón',0],['Mujer',1]]);
+
+sec('Fibrilación auricular','Bibliografía argentina de referencia: SAC. Consenso de Fibrilación Auricular. Rev Argent Cardiol 2015;83(Supl 1). Es anterior a CHA₂DS₂-VA.');
+add('CHA₂DS₂-VA (riesgo embólico)',[c('Insuficiencia cardíaca'),c('Hipertensión'),s('Edad',[['< 65',0],['65–74',1],['≥ 75',2]]),c('Diabetes'),c('ACV, AIT o embolia previa',2),c('Enfermedad vascular')],v=>{let x=sum(v);return pts(x,x>1?'anticoagulación recomendada':x?'considerar anticoagulación':'bajo riesgo, sin indicación por score')},'Van Gelder IC et al. Guía ESC de FA. Eur Heart J 2024;45:3314-3414.');
+add('HAS-BLED (sangrado)',['HTA no controlada (PAS > 160)','Disfunción renal','Disfunción hepática','ACV previo','Sangrado o predisposición','INR lábil','Edad > 65','Antiagregantes o AINE','Consumo excesivo de alcohol'].map(x=>c(x)),v=>{let x=sum(v);return pts(x,x>=3?'alto riesgo: corregir factores modificables, no contraindica por sí solo':'riesgo bajo a moderado')},'Pisters R et al. Chest 2010;138:1093-100.');
+
+sec('Tromboembolismo venoso');
+add('Wells para TEP',[c('Signos clínicos de TVP',3),c('TEP más probable que otro diagnóstico',3),c('FC > 100',1.5),c('Cirugía o inmovilización en 4 semanas',1.5),c('TVP o TEP previos',1.5),c('Hemoptisis'),c('Cáncer activo')],v=>{let x=sum(v);return pts(x,x>4?'TEP probable: imagen':'TEP improbable: dímero D')},'Wells PS et al. Thromb Haemost 2000;83:416-20.');
+add('Wells para TVP',['Cáncer activo','Parálisis o yeso en miembro inferior','Reposo ≥ 3 días o cirugía en 12 semanas','Dolor en trayecto venoso profundo','Edema de todo el miembro','Pantorrilla > 3 cm que la contralateral','Edema con fóvea en la pierna sintomática','Venas colaterales superficiales','TVP previa'].map(x=>c(x)).concat([c('Diagnóstico alternativo igual o más probable',-2)]),v=>{let x=sum(v);return pts(x,x>=2?'TVP probable: eco Doppler':'TVP improbable: dímero D')},'Wells PS et al. N Engl J Med 2003;349:1227-35.');
+add('Padua (profilaxis en internados clínicos)',[c('Cáncer activo',3),c('TEV previo',3),c('Movilidad reducida',3),c('Trombofilia conocida',3),c('Trauma o cirugía en el último mes',2),c('Edad ≥ 70'),c('Insuficiencia cardíaca o respiratoria'),c('IAM o ACV isquémico'),c('Infección aguda o enfermedad reumatológica'),c('IMC ≥ 30'),c('Tratamiento hormonal')],v=>{let x=sum(v);return pts(x,x>=4?'alto riesgo: indicar profilaxis si no hay contraindicación':'bajo riesgo')},'Barbar S et al. J Thromb Haemost 2010;8:2450-7.');
+
+sec('Neumonía, sepsis y respiratorio','Lectura argentina: <a href="https://www.medicinabuenosaires.com/revistas/vol86-26/destacado/revision_8361.pdf" target="_blank" rel="noopener">Neumonía grave de la comunidad, revisión narrativa. Medicina (B Aires), vol. 86</a>.');
+add('CURB-65',['Confusión','Urea > 42 mg/dL','FR ≥ 30','PAS < 90 o PAD ≤ 60','Edad ≥ 65'].map(x=>c(x)),v=>{let x=sum(v);return pts(x,x<2?'bajo riesgo: considerar manejo ambulatorio':x<3?'riesgo intermedio: considerar internación':'alto riesgo: internar y evaluar UCI')},'Lim WS et al. Thorax 2003;58:377-82.');
+add('qSOFA',['FR ≥ 22','Alteración del estado mental','PAS ≤ 100'].map(x=>c(x)),v=>{let x=sum(v);return pts(x,x>=2?'mayor riesgo de mala evolución':'no descarta sepsis')},'Singer M et al. JAMA 2016;315:801-10. No usar como única herramienta de tamizaje.');
+add('PaO₂/FiO₂',[n('PaO₂ (mmHg)'),n('FiO₂ (%)')],([p,f])=>{let x=p*100/f;return r(x,0)+(x>300?' · sin hipoxemia significativa':x>200?' · rango leve':x>100?' · rango moderado':' · rango grave')},'Rangos de la definición de Berlín de SDRA (JAMA 2012;307:2526-33); el índice solo no diagnostica SDRA.');
+add('Gradiente alvéolo-arterial',[n('PaO₂ (mmHg)'),n('PaCO₂ (mmHg)'),n('FiO₂ (%)')],([o,co,f])=>r(f/100*713-co/0.8-o,0)+' mmHg (a nivel del mar)','Ecuación del gas alveolar (R = 0,8).');
+
+sec('Riñón y medio interno');
+add('Filtrado glomerular CKD-EPI 2021',[n('Creatinina (mg/dL)'),n('Edad (años)'),sexo],([cr,e,m])=>{let k=m?.7:.9,a=m?-.241:-.302,x=142*Math.min(cr/k,1)**a*Math.max(cr/k,1)**-1.2*.9938**e*(m?1.012:1);return r(x,0)+' mL/min/1,73 m² · categoría '+(x>=90?'G1':x>=60?'G2':x>=45?'G3a':x>=30?'G3b':x>=15?'G4':'G5')},'Inker LA et al. N Engl J Med 2021;385:1737-49.');
+add('Cockcroft-Gault (ajuste de dosis)',[n('Creatinina (mg/dL)'),n('Edad (años)'),n('Peso (kg)'),sexo],([cr,e,p,m])=>r((140-e)*p/(72*cr)*(m?.85:1),0)+' mL/min','Cockcroft DW, Gault MH. Nephron 1976;16:31-41.');
+add('Anión restante corregido',[n('Na (mEq/L)'),n('Cl (mEq/L)'),n('HCO₃ (mEq/L)'),n('Albúmina (g/dL)')],([na,cl,h,al])=>{let g=na-cl-h;return `AR ${r(g)} · corregido ${r(g+2.5*(4-al))} mEq/L (comparar con el valor de referencia del laboratorio)`},'Figge J et al. Crit Care Med 1998;26:1807-10.');
+add('Sodio corregido por glucemia',[n('Na (mEq/L)'),n('Glucemia (mg/dL)')],([na,g])=>r(na+1.6*Math.max(g-100,0)/100)+' mEq/L','Katz MA. N Engl J Med 1973;289:843-4.');
+add('Calcio corregido por albúmina',[n('Calcio total (mg/dL)'),n('Albúmina (g/dL)')],([ca,al])=>r(ca+.8*(4-al))+' mg/dL (ante duda, medir calcio iónico)','Payne RB et al. BMJ 1973;4:643-6.');
+add('Osmolaridad plasmática calculada',[n('Na (mEq/L)'),n('Glucemia (mg/dL)'),n('Urea (mg/dL)')],([na,g,u])=>r(2*na+g/18+u/6,0)+' mOsm/L','Fórmula estándar: 2·Na + glucemia/18 + urea/6.');
+add('Déficit de agua libre',[n('Na (mEq/L)'),n('Peso (kg)'),sexo],([na,p,m])=>na>140?r(p*(m?.5:.6)*(na/140-1))+' L (no incluye pérdidas en curso)':'Aplica con Na > 140','Fórmula estándar: agua corporal × (Na/140 − 1).');
+add('Fracción excretada de sodio',[n('Na urinario'),n('Na plasmático'),n('Creatinina urinaria'),n('Creatinina plasmática')],([un,pn,uc,pc])=>{let x=un*pc/(pn*uc)*100;return r(x,2)+' %'+(x<1?' · sugiere prerrenal':x>2?' · sugiere daño tubular':' · indeterminada')},'Espinel CH. JAMA 1976;236:579-81. Pierde valor con diuréticos.');
+
+add('Osmolaridad urinaria calculada',[n('Na urinario (mEq/L)'),n('K urinario (mEq/L)'),n('Urea urinaria (mg/dL)'),n('Glucosa urinaria (mg/dL)')],([na,k,u,g])=>r(2*(na+k)+u/6+g/18,0)+' mOsm/L (estimada)','Fórmula estándar: 2·(Na + K) + urea/6 + glucosa/18. No reemplaza la osmolalidad medida.');
+
+sec('Hígado y páncreas');
+const g3=(l,a,b,d)=>s(l,[[a,1],[b,2],[d,3]]);
+add('Child-Pugh',[g3('Bilirrubina (mg/dL)','< 2','2–3','> 3'),g3('Albúmina (g/dL)','> 3,5','2,8–3,5','< 2,8'),g3('INR','< 1,7','1,7–2,3','> 2,3'),g3('Ascitis','No','Leve','Moderada o grave'),g3('Encefalopatía','No','Grado 1–2','Grado 3–4')],v=>{let x=sum(v);return pts(x,'clase '+(x<7?'A':x<10?'B':'C'))},'Pugh RN et al. Br J Surg 1973;60:646-9.');
+add('MELD-Na',[n('Creatinina (mg/dL)'),n('Bilirrubina (mg/dL)'),n('INR'),n('Na (mEq/L)'),c('Diálisis en la última semana')],([cr,b,i,na,d])=>{let k=d?4:Math.min(Math.max(cr,1),4),m=10*(.957*Math.log(k)+.378*Math.log(Math.max(b,1))+1.12*Math.log(Math.max(i,1))+.643);if(m>11){let q=137-Math.min(Math.max(na,125),137);m+=1.32*q-.033*m*q}return r(Math.min(Math.max(m,6),40),0)+' puntos'},'Kim WR et al. N Engl J Med 2008;359:1018-26 (versión UNOS; existe MELD 3.0).');
+add('FIB-4',[n('Edad (años)'),n('AST (U/L)'),n('ALT (U/L)'),n('Plaquetas (miles/µL)')],([e,as,al,p])=>{let x=e*as/(p*Math.sqrt(al));return r(x,2)+(x<(e>=65?2:1.3)?' · fibrosis avanzada poco probable':x>2.67?' · alto riesgo de fibrosis avanzada':' · indeterminado: elastografía')},'Sterling RK et al. Hepatology 2006;43:1317-25.');
+add('BISAP (pancreatitis aguda)',['Urea > 54 mg/dL','Alteración mental','SIRS','Edad > 60','Derrame pleural'].map(x=>c(x)),v=>{let x=sum(v);return pts(x,x>=3?'mayor riesgo de mortalidad':'menor riesgo')},'Wu BU et al. Gut 2008;57:1698-703.');
+
+sec('Síndrome coronario agudo');
+const band=(x,t)=>t.find(([lim])=>x<lim)[1];
+add('GRACE (mortalidad intrahospitalaria)',[n('Edad (años)'),n('FC (lpm)'),n('PAS (mmHg)'),n('Creatinina (mg/dL)'),s('Killip',[['I',0],['II',20],['III',39],['IV',59]]),c('Paro cardíaco al ingreso',39),c('Desviación del ST',28),c('Biomarcadores elevados',14)],([e,f,p,cr,...o])=>{let x=band(e,[[30,0],[40,8],[50,25],[60,41],[70,58],[80,75],[90,91],[999,100]])+band(f,[[51,0],[70,3],[90,9],[110,15],[150,24],[200,38],[1e4,46]])+band(p,[[80,58],[100,53],[120,43],[140,34],[160,24],[200,10],[1e4,0]])+band(cr,[[.4,1],[.8,4],[1.2,7],[1.6,10],[2,13],[4,21],[1e4,28]])+sum(o);return pts(x,x<=108?'riesgo bajo':x<=140?'riesgo intermedio':'riesgo alto')},'Granger CB et al. Arch Intern Med 2003;163:2345-53. Umbrales para SCA sin elevación del ST.');
+add('TIMI (SCA sin elevación del ST)',['Edad ≥ 65','3 o más factores de riesgo coronario','Estenosis coronaria conocida ≥ 50 %','Aspirina en los últimos 7 días','2 o más anginas en 24 h','Desviación del ST ≥ 0,5 mm','Marcador cardíaco positivo'].map(x=>c(x)),v=>{let x=sum(v);return pts(x,x<3?'riesgo bajo':x<5?'riesgo intermedio':'riesgo alto')},'Antman EM et al. JAMA 2000;284:835-42.');
+const o3=(l,a)=>s(l,a.map((t,i)=>[t,i]));
+add('HEART (dolor torácico)',[o3('Historia',['Poco sospechosa','Moderadamente','Muy sospechosa']),o3('ECG',['Normal','Repolarización inespecífica','Descenso significativo del ST']),o3('Edad',['< 45','45–64','≥ 65']),o3('Factores de riesgo',['Ninguno','1–2','≥ 3 o enfermedad aterosclerótica']),o3('Troponina',['Normal','1–3 veces el límite','> 3 veces'])],v=>{let x=sum(v);return pts(x,x<4?'riesgo bajo':x<7?'riesgo intermedio':'riesgo alto')},'Six AJ et al. Neth Heart J 2008;16:191-6.');
+
+sec('Diabetes e insulina','Referencias: <a href="https://core.ac.uk/download/479257238.pdf" target="_blank" rel="noopener">Sociedad Argentina de Diabetes, guía DM2 (2016)</a>; ADA Standards of Care in Diabetes 2026, secciones 9 y 16. Ajustar al protocolo institucional.');
+add('Corrección de insulina',[n('Dosis total diaria: basal + prandial (U)'),s('Insulina',[['Análogo rápido (1800)',1800],['Regular (1500)',1500]]),n('Glucemia actual (mg/dL)'),n('Glucemia objetivo (mg/dL)')],([t,k,g,o])=>{if(g<70)return 'Hipoglucemia: no corregir con insulina';let f=k/t;return `Factor ${r(f,0)} mg/dL por U · corrección ${r(Math.max(g-o,0)/f)} U`},'Regla 1800/1500: se divide por la dosis total diaria, no solo por la basal.');
+add('Insulina basal inicial',[n('Peso (kg)')],([p])=>`0,2 U/kg: ${r(p*.2)} U/día · 0,3 U/kg: ${r(p*.3)} U/día · máximo 0,5 U/kg: ${r(p*.5)} U/día`,'Rango pedido 0,2–0,3 U/kg, techo 0,5. En ancianos, insuficiencia renal o riesgo de hipoglucemia suelen usarse 0,1–0,15 U/kg.');
+add('Dosis prandial inicial',[n('Dosis basal (U/día)')],([b])=>r(b*.1)+' U en la comida principal (10 % de la basal)','ADA Standards of Care 2026: 4 U o 10 % de la basal. Titular según glucemias.');
+add('Hipoglucemia: volumen de glucosado',[s('Concentración disponible',[['50 %',50],['25 %',25],['10 %',10],['5 %',5]])],([k])=>`${2500/k} mL aportan 25 g de glucosa`,'Volumen = 25 g × 100 / concentración. Vía EV; controlar glucemia a los 15 min y repetir si persiste.');
+
+sec('Líquidos de punción: pleural, ascítico y LCR');
+add('Criterios de Light (derrame pleural)',[n('Proteínas en líquido pleural (g/dL)'),n('Proteínas séricas (g/dL)'),n('LDH pleural (U/L)'),n('LDH sérica (U/L)'),n('LDH sérica: límite superior normal (U/L)')],([pp,ps,lp,ls,lim])=>{let a=pp/ps,b=lp/ls,x=a>.5||b>.6||lp>lim*2/3;return `${x?'Exudado':'Trasudado'} · proteínas P/S ${r(a,2)} · LDH P/S ${r(b,2)} · LDH pleural ${r(lp/lim,2)} × límite`},'Light RW et al. Ann Intern Med 1972;77:507-13. Con diuréticos puede dar falso exudado: un gradiente de albúmina suero-pleura > 1,2 g/dL orienta a trasudado.');
+add('GASA y proteínas en líquido ascítico',[n('Albúmina sérica (g/dL)'),n('Albúmina en ascitis (g/dL)'),n('Proteínas en ascitis (g/dL)')],([s1,a,p])=>{let g=s1-a,hp=g>=1.1;return `GASA ${r(g)} · ${hp?'hipertensión portal':'sin hipertensión portal'} · orienta a ${hp?(p<2.5?'cirrosis':'insuficiencia cardíaca o Budd-Chiari'):(p<2.5?'síndrome nefrótico':'carcinomatosis o tuberculosis peritoneal')}`},'Runyon BA et al. Ann Intern Med 1992;117:215-20.');
+add('Peritonitis bacteriana espontánea (PBE)',[n('Leucocitos en ascitis (/µL)'),n('Polimorfonucleares (%)'),n('Hematíes en ascitis (/µL)'),s('Cultivo',[['Pendiente',0],['Negativo',1],['Positivo, un germen',2],['Positivo, polimicrobiano',3]])],([l,p,h,cu])=>{let x=Math.max(l*p/100-h/250,0),t=x>=250?(cu==1?'ascitis neutrocítica con cultivo negativo: tratar como PBE':'criterio de PBE: iniciar antibiótico'):(cu>=2?'bacterascitis: evaluar clínica y repetir punción':'no cumple criterio de PBE');return `PMN corregidos ${r(x,0)}/µL · ${t}${cu==3?' · descartar peritonitis secundaria':''}`},'EASL, cirrosis descompensada. J Hepatol 2018;69:406-460. Tratamiento habitual: cefalosporina de 3.ª generación según resistencia local, más albúmina 1,5 g/kg el día 1 y 1 g/kg el día 3.');
+add('Sospecha de peritonitis secundaria (Runyon)',[c('Proteínas en ascitis > 1 g/dL'),c('Glucosa en ascitis < 50 mg/dL'),c('LDH en ascitis mayor que el límite superior sérico')],v=>{let x=sum(v);return `${x} de 3 · ${x>=2?'sospechar peritonitis secundaria: imagen y cirugía':'no cumple criterios'}`},'Akriviadis EA, Runyon BA. Gastroenterology 1990;98:127-33.');
+add('Interpretación del LCR (adultos)',[n('Leucocitos (/µL)'),n('Polimorfonucleares (%)'),n('Proteínas (mg/dL)'),n('Glucorraquia (mg/dL)'),n('Glucemia simultánea (mg/dL)')],([l,p,pr,g,gs])=>{let q=g/gs,t;if(l<=5)t=pr>45?'disociación albúmino-citológica (p. ej., Guillain-Barré)':q<.6?'glucorraquia baja sin pleocitosis: correlacionar':'sin alteraciones en estos parámetros';else if(p>=50&&(q<.4||pr>100))t='patrón compatible con meningitis bacteriana';else if(p<50&&(q<.5||pr>100))t='patrón linfocitario con consumo o proteínas altas: TBC, hongos, Listeria, bacteriana tratada o neoplasia';else if(p<50)t='patrón compatible con meningitis viral';else t='patrón indeterminado: puede ser bacteriana o viral temprana';return `Relación glucosa LCR/sangre ${r(q,2)} · ${t}`},'Tunkel AR et al. Guía IDSA de meningitis bacteriana. Clin Infect Dis 2004;39:1267-84. Orientativo: completar con Gram, cultivo y PCR. No demorar el antibiótico ante sospecha bacteriana.');
+
+sec('Neurología');
+const num=(l,a)=>s(l,a.map((t,i)=>[`${a.length-i} · ${t}`,a.length-i]));
+add('Escala de Glasgow',[num('Ocular',['Espontánea','A la orden','Al dolor','Nula']),num('Verbal',['Orientado','Confuso','Palabras','Sonidos','Nula']),num('Motora',['Obedece','Localiza','Retira','Flexión','Extensión','Nula'])],v=>sum(v)+'/15','Teasdale G, Jennett B. Lancet 1974;2:81-4.');
+const nh=(l,a)=>s(l,a.map((t,i)=>[`${i} · ${t}`,i]));
+const brazo=['Sin caída','Claudica','Cae antes del tiempo','Sin fuerza contra gravedad','Sin movimiento'];
+add('NIHSS',[nh('1a Conciencia',['Alerta','Somnoliento','Estuporoso','Coma']),nh('1b Preguntas',['Ambas bien','Una bien','Ninguna']),nh('1c Órdenes',['Ambas bien','Una bien','Ninguna']),nh('2 Mirada',['Normal','Paresia parcial','Desviación forzada']),nh('3 Campos visuales',['Normales','Hemianopsia parcial','Completa','Bilateral']),nh('4 Parálisis facial',['No','Leve','Parcial','Completa']),nh('5a Brazo izquierdo',brazo),nh('5b Brazo derecho',brazo),nh('6a Pierna izquierda',brazo),nh('6b Pierna derecha',brazo),nh('7 Ataxia',['No','En un miembro','En dos']),nh('8 Sensibilidad',['Normal','Pérdida leve','Grave']),nh('9 Lenguaje',['Normal','Afasia leve','Grave','Global o mudo']),nh('10 Disartria',['No','Leve','Grave o anartria']),nh('11 Extinción',['No','Una modalidad','Grave'])],v=>{let x=sum(v);return pts(x,!x?'sin déficit':x<5?'ACV menor':x<16?'moderado':x<21?'moderado a grave':'grave')},'Brott T et al. Stroke 1989;20:864-70.');
+add('ABCD² (AIT)',[c('Edad ≥ 60'),c('PA ≥ 140/90'),s('Clínica',[['Otra',0],['Trastorno del habla sin debilidad',1],['Debilidad unilateral',2]]),s('Duración',[['< 10 min',0],['10–59 min',1],['≥ 60 min',2]]),c('Diabetes')],v=>{let x=sum(v);return pts(x,x<4?'riesgo bajo':x<6?'riesgo moderado':'riesgo alto')+'. No descarta la evaluación urgente'},'Johnston SC et al. Lancet 2007;369:283-92.');
+
+sec('Cardiometabólico y antropometría');
+add('QT corregido',[n('QT (ms)'),n('FC (lpm)')],([q,f])=>`Bazett ${r(q/Math.sqrt(60/f),0)} ms · Fridericia ${r(q/Math.cbrt(60/f),0)} ms`,'Bazett HC. Heart 1920;7:353-70. Fridericia LS. Acta Med Scand 1920;53:469-86.');
+add('Presión arterial media',[n('PAS'),n('PAD')],([a,b])=>r((a+2*b)/3,0)+' mmHg','Estimación estándar: (PAS + 2·PAD)/3.');
+add('LDL (Friedewald)',[n('Colesterol total'),n('HDL'),n('Triglicéridos')],([t,h,g])=>g>=400?'No válida con TG ≥ 400 mg/dL':r(t-h-g/5,0)+' mg/dL','Friedewald WT et al. Clin Chem 1972;18:499-502.');
+add('IMC y superficie corporal',[n('Peso (kg)'),n('Talla (cm)')],([p,t])=>`IMC ${r(p/(t/100)**2)} kg/m² · SC ${r(Math.sqrt(p*t/3600),2)} m²`,'SC: Mosteller RD. N Engl J Med 1987;317:1098.');
+
+const app=document.getElementById('app'),el=(t,h)=>{let e=document.createElement(t);e.innerHTML=h||'';return e};
+S.forEach(g=>{let box=el('section',`<h2>${g.t}</h2>${g.note?`<small>${g.note}</small>`:''}`);
+g.c.forEach(k=>{let d=el('details',`<summary>${k.n}</summary>`),o=el('output'),ins=k.f.map(([t,l,x])=>{let lab=el('label'),i;
+if(t=='s'){i=el('select');x.forEach(([a,b])=>i.add(new Option(a,b)))}else{i=el('input');i.type=t=='c'?'checkbox':'number';if(t=='n'){i.step='any';i.min=0;i.inputMode='decimal'}}
+if(t=='c'){lab.className='c';lab.append(i,l)}else lab.append(l,i);d.append(lab);return i});
+let calc=()=>{let miss=ins.some(i=>i.type=='number'&&!(parseFloat(i.value)>=0));
+let v=ins.map((i,j)=>i.type=='checkbox'?(i.checked?k.f[j][2]:0):parseFloat(i.value));
+let t=miss?'Completá todos los campos':k.fn(v);o.textContent=/NaN|Infinity/.test(t)?'Revisá los valores ingresados':t};
+d.oninput=d.onchange=calc;d.append(o,el('small',k.ref));calc();d.dataset.q=(g.t+' '+k.n).toLowerCase();box.append(d)});app.append(box)});
+document.getElementById('q').oninput=e=>{let q=e.target.value.toLowerCase();app.querySelectorAll('section').forEach(b=>{let any=false;b.querySelectorAll('details').forEach(d=>{d.hidden=!d.dataset.q.includes(q);any||=!d.hidden});b.hidden=!any})};
+</script></body></html>
