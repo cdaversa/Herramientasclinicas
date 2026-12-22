@@ -108,10 +108,10 @@ if(p>45){T.push('acidosis respiratoria');L.push(`HCO₃ esperado (reglas de Bost
 else if(ph>7.45){if(h>26){T.push('alcalosis metabólica');L.push(`PaCO₂ esperada (compensación de alcalosis metabólica): ${r(.7*h+15)} a ${r(.7*h+25)}`,`PaCO₂ medida ${comp(.7*h+15,.7*h+25)}`)}
 if(p<35){T.push('alcalosis respiratoria');L.push(`HCO₃ esperado (reglas de Boston): agudo ${r(24+d*.2)} · crónico ${r(24+d*.5)}`)}}
 const main=T.length?T.join(' + '):ph>=7.35&&ph<=7.45?(h<22||h>26||p<35||p>45?'pH normal con valores alterados: sospechar trastorno mixto':'sin trastorno aparente'):'datos incoherentes: revisar';
-L.unshift(`Trastorno: ${main}`);
+L.unshift(`Trastorno: ${main}`);const eb=.9287*(h-24.4+14.83*(ph-7.4));L.splice(1,0,`Exceso de bases estimado: ${eb>0?'+':''}${r(eb)} mEq/L (${eb<-2?'déficit de base: componente metabólico ácido':eb>2?'exceso de base: componente metabólico alcalino':'normal, entre −2 y +2'})`);
 L.push(`Anión GAP [Na − (Cl + HCO₃)]: ${r(g)} (${g>12?'elevado':'no elevado'})`);
 if(g>12&&h<24){const q=(g-12)/(24-h);L.push(`Cociente delta/delta: ${r(q,2)} · ${q<1?'acidosis con Anión GAP normal asociada':q<=2?'acidosis con Anión GAP elevado sin otro trastorno metabólico':'alcalosis metabólica asociada'}`)}
-return L.join('\n')},'Berend K et al. N Engl J Med 2014;371:1434-45. Anión GAP normal asumido: 12. No corrige por albúmina: con hipoalbuminemia se subestima.');
+return L.join('\n')},'Berend K et al. N Engl J Med 2014;371:1434-45. Exceso de bases estándar (Siggaard-Andersen): 0,9287 × [HCO₃ − 24,4 + 14,83 × (pH − 7,4)]; si el gasómetro lo informa, usar ese valor. Anión GAP normal asumido: 12. No corrige por albúmina: con hipoalbuminemia se subestima.');
 
 add('KDIGO (injuria renal aguda)',[n('Creatinina basal (mg/dL)'),n('Creatinina actual (mg/dL)'),s('Diuresis',[['Conservada',0],['< 0,5 mL/kg/h por 6–12 h',1],['< 0,5 mL/kg/h por ≥ 12 h',2],['< 0,3 mL/kg/h por ≥ 24 h o anuria ≥ 12 h',3]]),c('Inicio de terapia de reemplazo renal')],([b,a,d,t])=>{let q=a/b,k=0;if(q>=1.5||a-b>=.3-1e-9)k=q>=3||a>=4?3:q>=2?2:1;k=t?3:Math.max(k,d);return k?`IRA estadio ${k}`:'No cumple criterios de IRA'},'KDIGO Clinical Practice Guideline for AKI. Kidney Int Suppl 2012;2:1-138. El ascenso ≥ 0,3 mg/dL debe ocurrir en 48 h y el de 1,5 veces en 7 días.');
 
@@ -147,7 +147,7 @@ add('Sospecha de peritonitis secundaria (Runyon)',[c('Proteínas en ascitis > 1 
 add('Interpretación del LCR (adultos)',[n('Leucocitos (/µL)'),n('Polimorfonucleares (%)'),n('Proteínas (mg/dL)'),n('Glucorraquia (mg/dL)'),n('Glucemia simultánea (mg/dL)')],([l,p,pr,g,gs])=>{let q=g/gs,t;if(l<=5)t=pr>45?'disociación albúmino-citológica (p. ej., Guillain-Barré)':q<.6?'glucorraquia baja sin pleocitosis: correlacionar':'sin alteraciones en estos parámetros';else if(p>=50&&(q<.4||pr>100))t='patrón compatible con meningitis bacteriana';else if(p<50&&(q<.5||pr>100))t='patrón linfocitario con consumo o proteínas altas: TBC, hongos, Listeria, bacteriana tratada o neoplasia';else if(p<50)t='patrón compatible con meningitis viral';else t='patrón indeterminado: puede ser bacteriana o viral temprana';return `Relación glucosa LCR/sangre ${r(q,2)} · ${t}`},'Tunkel AR et al. Guía IDSA de meningitis bacteriana. Clin Infect Dis 2004;39:1267-84. Orientativo: completar con Gram, cultivo y PCR. No demorar el antibiótico ante sospecha bacteriana.');
 
 sec('Glucocorticoides');
-const gc=[['Hidrocortisona',20],['Cortisona',25],['Prednisona',5],['Prednisolona',5],['Metilprednisolona',4],['Triamcinolona',4],['Deflazacort',6],['Dexametasona',.75],['Betametasona',.6]];
+const gc=[['Hidrocortisona',20],['Cortisona',25],['Prednisona',5],['Prednisolona',5],['Meprednisona',4],['Metilprednisolona',4],['Triamcinolona',4],['Deflazacort',6],['Dexametasona',.75],['Betametasona',.6]];
 add('Equivalencia de glucocorticoides',[s('Fármaco actual',gc),n('Dosis actual (mg)')],([eq,d])=>gc.filter(([,m])=>m!==undefined).map(([nom,m])=>`${nom} ${String(+(d*m/eq).toFixed(2)).replace('.',',')} mg`).join(' · '),'Liu D et al. Allergy Asthma Clin Immunol 2013;9:30. Equivalencias antiinflamatorias aproximadas: no contemplan potencia mineralocorticoide ni duración de acción, y no se aplican a vía inhalada, tópica o intraarticular.');
 
 sec('Drogas vasoactivas','Para noradrenalina, cargar los mg de base (no de la sal) y verificar el rótulo. Rangos orientativos en µg/kg/min: noradrenalina 0,05–1; adrenalina 0,01–0,5; dopamina y dobutamina 2–20. Seguir el protocolo institucional.');
@@ -225,9 +225,9 @@ S.splice(0,S.length,...ORD.map(([t,pats])=>({t,c:pats.flatMap(([p,names])=>names
 const app=document.getElementById('app'),el=(t,h)=>{let e=document.createElement(t);e.innerHTML=h||'';return e};
 S.forEach(g=>{let box=el('section',`<h2>${g.t}</h2>${g.note?`<small>${g.note}</small>`:''}`);
 let last,grp;g.c.forEach(k=>{if(k.p!==last){last=k.p;grp=el('div',`<h3>${k.p}</h3>`);grp.className='pat';box.append(grp)}let d=el('details',`<summary>${k.n}</summary><p>${D[k.n]||''}</p>`),o=el('output'),ins=k.f.map(([t,l,x])=>{let lab=el('label'),i;
-if(t=='s'){i=el('select');x.forEach(([a,b])=>i.add(new Option(a,b)))}else{i=el('input');i.type=t=='c'?'checkbox':'number';if(t=='n'){i.step='any';i.min=0;i.inputMode='decimal'}}
+if(t=='s'){i=el('select');x.forEach(([a,b])=>i.add(new Option(a,b)))}else{i=el('input');i.type=t=='c'?'checkbox':'number';if(t=='o')i.dataset.opt='1';if(t=='n'||t=='o'){i.step='any';i.min=0;i.inputMode='decimal'}}
 if(t=='c'){lab.className='c';lab.append(i,l)}else lab.append(l,i);d.append(lab);return i});
-let calc=()=>{let miss=ins.some(i=>i.type=='number'&&!(parseFloat(i.value)>=0));
+let calc=()=>{let miss=ins.some(i=>i.type=='number'&&!i.dataset.opt&&!(parseFloat(i.value)>=0));
 let v=ins.map((i,j)=>i.type=='checkbox'?(i.checked?k.f[j][2]:0):parseFloat(i.value));
 let t=miss?'Completá todos los campos':k.fn(v);if(/NaN|Infinity/.test(t))t='Revisá los valores ingresados';o.textContent='';t.split(/\n| · /).forEach((x,j)=>{if(/^[a-záéíóú]{2}/.test(x))x=x[0].toUpperCase()+x.slice(1);let line=el('div');line.textContent=x;line.className=!x?'gap':j==0||x.startsWith('▸')?'main':'';o.append(line)})};
 d.oninput=d.onchange=calc;d.append(o,el('small',k.ref));calc();d.dataset.q=(g.t+' '+k.p+' '+k.n+' '+(D[k.n]||'')).toLowerCase();grp.append(d)});app.append(box)});
