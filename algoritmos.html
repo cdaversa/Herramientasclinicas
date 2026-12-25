@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Algoritmos diagnósticos de clínica médica</title>
+<meta name="claude:search" content="Algoritmos diagnósticos interactivos de dolor torácico, disnea aguda, anemia e hiponatremia. Se responde paso a paso y muestra la conducta sugerida con su bibliografía.">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f7f7;--card:#fff;--ink:#12292e;--mute:#51696e;--line:#c9d9db;--ac:#08706e;--res:#def0ee}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1d21;--card:#152a2f;--ink:#e6f1f1;--mute:#9db6ba;--line:#2d474d;--ac:#5cc9c3;--res:#1b3d40}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1d21;--card:#152a2f;--ink:#e6f1f1;--mute:#9db6ba;--line:#2d474d;--ac:#5cc9c3;--res:#1b3d40}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+main{max-width:46rem;margin:auto;padding:1.2rem}
+h1{font-size:1.7rem;line-height:1.2;margin:0 0 .4rem}h2{font-size:1.15rem;color:var(--ac);border-bottom:2px solid var(--ac);margin:2rem 0 .3rem}
+h3{font-size:1rem;margin:1.1rem 0 .3rem}
+output div{font-weight:400;margin-top:.4rem;line-height:1.45}output div.main{font-weight:600;font-size:1.05rem}output div:first-child{margin-top:0}output div.gap{height:.5rem}
+p,small{color:var(--mute)}small{display:block;margin-top:.5rem}a{color:var(--ac)}
+#q{width:100%;padding:.7rem;font:inherit}
+input,select{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:4px}
+details{background:var(--card);border-bottom:1px solid var(--line);padding:0 .8rem}
+summary{padding:.7rem 0;font-weight:600;cursor:pointer}
+label{display:flex;gap:.6rem;align-items:center;justify-content:space-between;margin:.4rem 0}
+label.c{justify-content:flex-start}
+input[type=number]{width:7rem;padding:.35rem;font:inherit}select{max-width:60%;padding:.35rem;font:inherit}
+input[type=checkbox]{width:1.2rem;height:1.2rem;flex:none}
+output{display:block;white-space:pre-line;background:var(--res);padding:.6rem .8rem;margin:.6rem 0;font-weight:600}
+details>small{padding-bottom:.8rem;margin:0}
+button{display:block;width:100%;text-align:left;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--ac);border-radius:4px;padding:.6rem;margin:.4rem 0;cursor:pointer}
+.box{padding:.2rem 0 .8rem}.res{background:var(--res);padding:.6rem .8rem}.res p{color:var(--ink);margin:.3rem 0}
+</style></head><body><main>
+<p><a href="index.html">← Volver a scores y fórmulas</a></p>
+<h1>Algoritmos diagnósticos</h1>
+<p>Apoyo para profesionales de la salud en adultos. No reemplaza el juicio clínico ni las guías vigentes.</p>
+<div id="app"></div>
+</main><script>
+// nodo: texto de conducta (lista) o [pregunta, [opción, nodo], ...]
+const A=[
+['Dolor torácico',['¿Hay inestabilidad: hipotensión, shock, hipoxemia o arritmia grave?',
+ ['Sí',['Monitoreo, vía, oxígeno si hay hipoxemia y ECG inmediato','Ecocardiograma al pie de la cama','Descartar SCA, TEP, taponamiento, neumotórax hipertensivo y disección aórtica']],
+ ['No',['ECG de 12 derivaciones dentro de los 10 minutos. ¿Qué muestra?',
+  ['Supradesnivel del ST o equivalente',['IAM con elevación del ST: activar reperfusión sin esperar troponina','Angioplastia primaria si se logra en 120 minutos o menos; si no, fibrinolíticos sin contraindicación','Aspirina y antitrombóticos según protocolo']],
+  ['Sin supradesnivel',['Troponina de alta sensibilidad seriada (0 y 1 h, o 0 y 3 h)',
+   ['Elevada o con cambio significativo',['SCA sin elevación del ST probable (descartar otras causas de troponina alta)','Antitrombóticos, internación y GRACE para definir el momento de la coronariografía']],
+   ['Negativa sin cambios',['¿Se sospecha otra causa grave (TEP o disección)?',
+    ['Sí',['TEP: Wells, dímero D o angioTC según probabilidad','Disección: angioTC de aorta']],
+    ['No',['Calcular HEART','Bajo riesgo: alta con seguimiento ambulatorio','Intermedio o alto: observación y prueba funcional o angioTC coronaria']]]]]]]]],
+ 'SAC. Consenso SCA sin elevación del ST 2019 (Rev Argent Cardiol 2020;88). <a href="https://argentina.gob.ar/sites/default/files/bancos/2023-01/GPC-infarto.pdf" target="_blank" rel="noopener">Ministerio de Salud, guía de IAM con elevación del ST</a>. <a href="https://www.redalyc.org/journal/3053/305363201007/305363201007.pdf" target="_blank" rel="noopener">Algoritmo 0/1 h en Argentina</a>.'],
+['Disnea aguda',['¿Hay insuficiencia respiratoria grave o inestabilidad?',
+ ['Sí',['Oxígeno, monitoreo y evaluar VNI o intubación','Gases arteriales, ECG, Rx y ecografía al pie de la cama']],
+ ['No',['Tras examen, SpO₂, ECG y Rx: ¿qué predomina?',
+  ['Sibilancias',['Asma o EPOC exacerbado: broncodilatadores y corticoides','En EPOC, usar Anthonisen para decidir antibiótico']],
+  ['Fiebre o infiltrado',['Neumonía: hemograma, función renal y CURB-65 o PSI']],
+  ['Crepitantes, edemas o ingurgitación',['Pedir BNP o NT-proBNP','BNP < 100 o NT-proBNP < 300 pg/mL: insuficiencia cardíaca aguda poco probable','Si es mayor: ecocardiograma, diuréticos y buscar el desencadenante']],
+  ['Auscultación y Rx sin hallazgos',['Pensar en TEP: Wells, luego dímero D o angioTC','Considerar anemia, acidosis metabólica y causa neuromuscular o ansiosa (por descarte)']]]]],
+ 'Péptidos natriuréticos: McDonagh TA et al. Guía ESC de insuficiencia cardíaca. Eur Heart J 2021;42:3599-726.'],
+['Anemia',['Hb < 13 g/dL en varones o < 12 g/dL en mujeres. ¿Cómo están los reticulocitos (corregidos)?',
+ ['Elevados (regenerativa)',['Buscar sangrado agudo o hemólisis','LDH, bilirrubina indirecta, haptoglobina, frotis y prueba de Coombs']],
+ ['Normales o bajos',['¿VCM?',
+  ['Microcítica (< 80 fL)',['¿Ferritina?',
+   ['Baja',['Ferropenia: buscar la causa (pérdida digestiva o ginecológica, celiaquía, baja ingesta)']],
+   ['Normal o alta',['Anemia inflamatoria, talasemia (electroforesis de Hb) o sideroblástica','La ferritina sube con la inflamación: ver saturación de transferrina']]]],
+  ['Normocítica (80–100 fL)',['Función renal, reactantes, perfil de hierro y TSH','Con otras citopenias o frotis anormal: hematología y médula ósea']],
+  ['Macrocítica (> 100 fL)',['Vitamina B12, folato, TSH, hepatograma, alcohol y fármacos','Si no hay causa: descartar mielodisplasia']]]]],
+ '<a href="https://zenodo.org/records/3693193/files/Maradei2020-1-1.pdf" target="_blank" rel="noopener">Maradei J, Castanó V. Rev Hosp Emilio Ferreyra 2020</a>. <a href="https://www.redalyc.org/journal/1993/199367756017/199367756017.pdf" target="_blank" rel="noopener">Acta Gastroenterol Latinoam 2020;50(4)</a>.'],
+['Hiponatremia',['¿Hay síntomas graves: convulsiones, coma, vómitos o distrés?',
+ ['Sí',['NaCl 3 %: 150 mL EV en 20 minutos, controlar y repetir hasta subir 5 mEq/L','No superar 10 mEq/L en las primeras 24 h ni 8 mEq/L en cada 24 h siguientes']],
+ ['No',['¿Osmolalidad plasmática?',
+  ['Normal o alta (275 mOsm/kg o más)',['Descartar hiperglucemia, manitol o pseudohiponatremia']],
+  ['Baja (menos de 275)',['¿Osmolalidad urinaria?',
+   ['100 mOsm/kg o menos',['Polidipsia primaria o baja ingesta de solutos']],
+   ['Más de 100',['¿Sodio urinario? (interpretar con cautela si usa diuréticos)',
+    ['30 mEq/L o menos',['Volumen arterial efectivo bajo: pérdidas extrarrenales, insuficiencia cardíaca, cirrosis o nefrótico']],
+    ['Más de 30',['Con hipovolemia: diuréticos, pérdida renal de sal, vómitos o insuficiencia suprarrenal','Con euvolemia: SIAD (antes descartar insuficiencia suprarrenal e hipotiroidismo)']]]]]]]]],
+ 'Spasovski G et al. Guía europea de hiponatremia. Eur J Endocrinol 2014;170:G1-47.']];
+const el=(t,x)=>{let e=document.createElement(t);if(x!=null)e.innerHTML=x;return e};
+A.forEach(([name,root,ref])=>{const d=el('details','<summary>'+name+'</summary>'),box=el('div');box.className='box';
+const show=path=>{let n=root,trail=[];path.forEach(i=>{trail.push(n[i][0]);n=n[i][1]});box.textContent='';
+if(trail.length)box.append(el('p','Recorrido: '+trail.join(' → ')));
+if(typeof n[1]==='object'){box.append(el('p','<strong>'+n[0]+'</strong>'));n.slice(1).forEach((o,i)=>{const b=el('button',o[0]);b.onclick=()=>show([...path,i+1]);box.append(b)})}
+else{const r=el('div');r.className='res';n.forEach(t=>r.append(el('p',t)));box.append(r)}
+if(path.length){const b=el('button','↩ Volver un paso');b.onclick=()=>show(path.slice(0,-1));box.append(b)}};
+show([]);d.append(box,el('small',ref));document.getElementById('app').append(d)});
+</script></body></html>
